@@ -1,0 +1,348 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"/>
+<title>Feed the Hungry Dinosaur 🦕</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+html,body{height:100%;overflow:hidden;font-family:'Segoe UI',system-ui,sans-serif;user-select:none;-webkit-tap-highlight-color:transparent;}
+body{
+  background:linear-gradient(180deg,#5DC1F0 0%,#7ED38C 55%,#2F8F6F 100%);
+  position:relative;overflow:hidden;
+}
+
+#ground{
+  position:absolute;bottom:0;left:0;right:0;height:32%;
+  background:linear-gradient(180deg,#2F8F6F,#1B5E4F);
+  border-top-left-radius:50% 22px;border-top-right-radius:50% 22px;
+}
+#ground::before{
+  content:"";position:absolute;top:-12px;left:0;right:0;height:26px;
+  background:repeating-linear-gradient(90deg,#7ED38C 0 24px,transparent 24px 48px);
+  opacity:.5;
+}
+
+#hud{
+  position:absolute;top:0;left:0;right:0;
+  display:flex;justify-content:space-between;align-items:center;
+  padding:max(14px,env(safe-area-inset-top)) 16px 10px;
+  z-index:30;pointer-events:none;
+}
+.pill{
+  background:#fff;border-radius:999px;padding:8px 20px;
+  font-size:clamp(16px,4.5vw,22px);font-weight:800;color:#1A3A33;
+  box-shadow:0 4px 0 rgba(0,0,0,.13);
+}
+
+#dino-wrap{
+  position:absolute;left:50%;bottom:7%;
+  transform:translateX(-50%);
+  width:min(60vw,280px);
+  z-index:20;
+  pointer-events:none;
+  animation:idleBob 2.4s ease-in-out infinite;
+}
+#dino-img{
+  display:flex;
+  justify-content:center;
+  align-items:flex-end;
+  width:100%;
+}
+#dino-img img{
+  width:100%;
+  height:auto;
+  max-height:100%;
+  display:block;
+  border-radius:0;
+  box-shadow:none;
+  background:transparent;
+}
+#dino-wrap.eat{animation:chomp .32s ease-in-out;}
+#dino-wrap.eat #dino-img{filter:none;}
+
+@keyframes idleBob{0%,100%{transform:translateX(-50%) translateY(0);}50%{transform:translateX(-50%) translateY(-10px);}}
+@keyframes chomp{0%{transform:translateX(-50%) scale(1);}35%{transform:translateX(-50%) scale(1.13,.88);}70%{transform:translateX(-50%) scale(.97,1.06);}100%{transform:translateX(-50%) scale(1);}}
+
+
+#speech{
+  position:absolute;left:50%;top:-14%;
+  transform:translateX(-50%);
+  background:#fff;border-radius:18px;padding:7px 16px;
+  font-weight:800;font-size:clamp(13px,3.5vw,17px);color:#1A3A33;
+  box-shadow:0 4px 0 rgba(0,0,0,.12);white-space:nowrap;
+  opacity:0;pointer-events:none;
+  transition:opacity .12s;
+}
+#speech.show{opacity:1;}
+
+.fruit{
+  position:absolute;top:-80px;
+  font-size:48px;line-height:1;
+  cursor:pointer;touch-action:manipulation;
+  width:72px;height:72px;display:flex;align-items:center;justify-content:center;
+  filter:drop-shadow(0 5px 5px rgba(0,0,0,.2));
+  z-index:10;
+}
+.fruit:active{transform:scale(.82);}
+
+.pop{
+  position:absolute;font-weight:900;font-size:24px;color:#FFC94D;
+  text-shadow:0 2px 0 rgba(0,0,0,.25);pointer-events:none;z-index:25;
+  animation:popUp .7s ease-out forwards;
+}
+@keyframes popUp{
+  0%{opacity:0;transform:translateY(0) scale(.6);}
+  20%{opacity:1;transform:translateY(-12px) scale(1.15);}
+  100%{opacity:0;transform:translateY(-64px) scale(1);}
+}
+
+.cf{position:absolute;top:-12px;border-radius:2px;z-index:60;pointer-events:none;}
+
+.overlay{
+  position:absolute;inset:0;z-index:50;
+  display:flex;align-items:center;justify-content:center;
+  background:linear-gradient(180deg,rgba(93,193,240,.96),rgba(27,94,79,.96));
+}
+.card{
+  background:#FFF7E6;border-radius:28px;padding:32px 28px;
+  max-width:400px;width:90%;text-align:center;
+  box-shadow:0 10px 0 rgba(0,0,0,.16);
+}
+.card .big{font-size:clamp(56px,16vw,80px);}
+.card h1{font-size:clamp(24px,6.5vw,34px);color:#1B5E4F;margin:6px 0;}
+.card p{font-size:clamp(14px,3.8vw,17px);color:#1A3A33;font-weight:600;margin:0 0 20px;}
+.stat-row{display:flex;justify-content:center;gap:14px;margin:12px 0 22px;flex-wrap:wrap;}
+.stat{background:#fff;border-radius:14px;padding:9px 15px;font-weight:800;color:#1A3A33;box-shadow:0 3px 0 rgba(0,0,0,.1);}
+.btn{
+  display:block;width:100%;border:none;border-radius:999px;
+  padding:18px 32px;font-size:clamp(17px,4.8vw,22px);font-weight:800;
+  color:#fff;background:#FF6B5E;box-shadow:0 6px 0 #C8483D;
+  cursor:pointer;margin-top:6px;min-height:60px;
+}
+.btn:active{transform:translateY(5px);box-shadow:0 1px 0 #C8483D;}
+
+@media(prefers-reduced-motion:reduce){
+  .fruit,#dino-wrap,.cf,.pop{animation-duration:.01ms!important;}
+}
+</style>
+</head>
+<body>
+<div id="ground"></div>
+<div id="hud">
+  <div class="pill" id="score-pill">🍎 0</div>
+  <div class="pill" id="timer-pill">⏱ 60s</div>
+</div>
+<div id="dino-wrap">
+  <div id="speech"></div>
+  <a id="dino-img" href="dino.png" aria-label="dinosaur">
+    <img src="dino.png" alt="Dinosaur" />
+  </a>
+</div>
+<div id="fruit-layer"></div>
+<!-- START OVERLAY -->
+<div class="overlay" id="start-screen">
+  <div class="card">
+  <div class="big">🦖🍎</div>
+  <h1>Feed the Hungry Dinosaur</h1>
+  <p>Tap the falling fruit to feed Rex before it hits the ground!</p>
+  <button class="btn" id="start-btn">Let's Play! ▶</button>
+  </div>
+</div>
+
+<!-- END OVERLAY -->
+<div class="overlay" id="end-screen" style="display:none">
+  <div class="card">
+    <div class="big" id="end-emoji">🏆</div>
+    <h1>Rex says thanks!</h1>
+    <div class="stat-row">
+      <div class="stat" id="end-score">🍎 Fed: 0</div>
+      <div class="stat" id="end-best">⭐ Best: 0</div>
+    </div>
+    <p id="end-msg"></p>
+    <button class="btn" id="replay-btn">Play Again ✅</button>
+  </div>
+</div>
+
+<script>
+
+let actx;
+function getCtx(){
+  if(!actx) actx=new(window.AudioContext||window.webkitAudioContext)();
+  if(actx.state==='suspended') actx.resume();
+  return actx;
+}
+function blip(f0,f1,dur,type,vol){
+  try{
+    const c=getCtx(),o=c.createOscillator(),g=c.createGain();
+    o.type=type||'sine';
+    o.frequency.setValueAtTime(f0,c.currentTime);
+    o.frequency.exponentialRampToValueAtTime(Math.max(f1,1),c.currentTime+dur);
+    g.gain.setValueAtTime(vol||.18,c.currentTime);
+    g.gain.exponentialRampToValueAtTime(.001,c.currentTime+dur);
+    o.connect(g).connect(c.destination);
+    o.start();o.stop(c.currentTime+dur);
+  }catch(e){}
+}
+const sfx={
+  chomp:()=>blip(180,65,.18,'sawtooth',.22),
+  combo:()=>{blip(523,523,.08,'square',.15);setTimeout(()=>blip(659,659,.08,'square',.15),80);setTimeout(()=>blip(784,784,.16,'square',.15),160);},
+  start:()=>{blip(392,392,.1,'triangle',.15);setTimeout(()=>blip(523,523,.14,'triangle',.15),110);}
+};
+
+const FRUITS=['🍎','🍌','🍓','🍍','🥝','🍉','🍇'];
+const MSGS=['Yummy!','Mmm!','More please!','So good!','Tasty!','Yay!','Crunchy!'];
+const GAME_SEC=80;
+let score=0,best=0,timeLeft=GAME_SEC,spawnTimer,ticker,fruitId=0,running=false;
+
+const startScreen=document.getElementById('start-screen');
+const endScreen=document.getElementById('end-screen');
+const fruitLayer=document.getElementById('fruit-layer');
+const dinoWrap=document.getElementById('dino-wrap');
+const speechEl=document.getElementById('speech');
+const scorePill=document.getElementById('score-pill');
+const timerPill=document.getElementById('timer-pill');
+
+
+let speechTimeout;
+function showSpeech(msg){
+  clearTimeout(speechTimeout);
+  speechEl.textContent=msg;
+  speechEl.classList.add('show');
+  speechTimeout=setTimeout(()=>speechEl.classList.remove('show'),1400);
+}
+
+
+function dinoEat(){
+  dinoWrap.classList.remove('eat');
+  void dinoWrap.offsetWidth;
+  dinoWrap.classList.add('eat');
+  setTimeout(()=>dinoWrap.classList.remove('eat'),320);
+}
+
+
+const COLORS=['#FF6B5E','#FFC94D','#5DC1F0','#9B5DE5','#7ED38C','#FF9F43'];
+function launchConfetti(n){
+  for(let i=0;i<n;i++){
+    const el=document.createElement('div');
+    el.className='cf';
+    const size=6+Math.random()*8;
+    el.style.cssText=`left:${Math.random()*100}%;width:${size}px;height:${size*1.5}px;
+      background:${COLORS[i%COLORS.length]};
+      animation:popUp ${1.5+Math.random()*1.2}s ${Math.random()*.3}s linear forwards;
+      transform:rotate(${Math.random()*360}deg);`;
+    // override animation to fall down not up
+    el.style.animation='none';
+    document.body.appendChild(el);
+    const startY=-10;
+    const endY=window.innerHeight+20;
+    const dx=(Math.random()-.5)*200;
+    let start=null;
+    const dur=(1600+Math.random()*1200);
+    function step(ts){
+      if(!start)start=ts;
+      const p=Math.min((ts-start)/dur,1);
+      el.style.transform=`translateY(${startY+(endY-startY)*p}px) translateX(${dx*p}px) rotate(${p*480}deg)`;
+      el.style.opacity=p<.9?'1':'0';
+      if(p<1)requestAnimationFrame(step);else el.remove();
+    }
+    requestAnimationFrame(step);
+  }
+}
+
+
+function showPop(x,y){
+  const el=document.createElement('div');
+  el.className='pop';
+  el.textContent='+1';
+  el.style.left=x+'px';el.style.top=y+'px';
+  document.body.appendChild(el);
+  setTimeout(()=>el.remove(),700);
+}
+
+
+function spawnFruit(){
+  const id=fruitId++;
+  const left=8+Math.random()*78; // percent
+  const emoji=FRUITS[Math.floor(Math.random()*FRUITS.length)];
+  const speed=Math.max(5.5,7-score*.02); // gently speeds up
+  const sway=1.2+Math.random()*.8;
+
+  const el=document.createElement('div');
+  el.className='fruit';
+  el.setAttribute('role','button');
+  el.setAttribute('aria-label','falling fruit, tap to feed');
+  el.textContent=emoji;
+  el.style.left=left+'%';
+
+  // animate with JS for reliability (no CDN needed)
+  const startTime=performance.now();
+  const totalPx=window.innerHeight+100;
+
+  function tick(now){
+    if(!running){el.remove();return;}
+    const elapsed=(now-startTime)/1000;
+    const progress=elapsed/speed;
+    if(progress>=1){el.remove();return;}
+    const y=-80+totalPx*progress;
+    const swayX=Math.sin(elapsed*Math.PI*2/sway)*18;
+    el.style.transform=`translateY(${y}px) translateX(${swayX}px)`;
+    requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+
+  el.addEventListener('pointerdown',(e)=>{
+    if(!running)return;
+    e.preventDefault();
+    el.remove();
+    score++;
+    scorePill.textContent='🍎 '+score;
+    dinoEat();
+    if(score%5===0){sfx.combo();launchConfetti(score>=15?110:60);}
+    else sfx.chomp();
+    showSpeech(MSGS[Math.floor(Math.random()*MSGS.length)]);
+    showPop(e.clientX-16,e.clientY-30);
+  },{passive:false});
+
+  fruitLayer.appendChild(el);
+}
+
+function updateTimer(){
+  timeLeft--;
+  timerPill.textContent='⏱ '+timeLeft+'s';
+  if(timeLeft<=0) endGame();
+}
+
+function startGame(){
+  getCtx(); // must be triggered by user gesture
+  sfx.start();
+  score=0;timeLeft=GAME_SEC;running=true;
+  scorePill.textContent='🍎 0';
+  timerPill.textContent='⏱ '+GAME_SEC+'s';
+  fruitLayer.innerHTML='';
+  startScreen.style.display='none';
+  endScreen.style.display='none';
+  spawnFruit();
+  spawnTimer=setInterval(spawnFruit,1300);
+  ticker=setInterval(updateTimer,1000);
+}
+
+function endGame(){
+  running=false;
+  clearInterval(spawnTimer);clearInterval(ticker);
+  fruitLayer.innerHTML='';
+  const isNewBest=score>best;
+  if(isNewBest)best=score;
+ document.getElementById('end-emoji').textContent=score>=15?'🏆':'🦖';
+  document.getElementById('end-score').textContent='🍎 Fed: '+score;
+  document.getElementById('end-best').textContent='⭐ Best: '+best;
+  document.getElementById('end-msg').textContent=isNewBest&&score>0?'New Best Score! 🎉':'';
+  endScreen.style.display='flex';
+  if(score>0)launchConfetti(score>=10?80:40);
+}
+
+document.getElementById('start-btn').addEventListener('click',startGame);
+document.getElementById('replay-btn').addEventListener('click',startGame);
+</script>
+</body>
+</html>
