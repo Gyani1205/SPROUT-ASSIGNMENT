@@ -1,0 +1,31 @@
+{
+  "expo": {
+    "name": "Safari Explorer",
+    "slug": "safari-explorer",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "splash": {
+      "image": "./assets/splash.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#FFE9A8"
+    },
+    "assetBundlePatterns": ["**/*"],
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.sprout.safariexplorer",
+      "infoPlist": {
+        "NSCameraUsageDescription": "Safari Explorer uses the camera so your child can snap photos of plants and animals for their missions."
+      }
+    },
+    "android": {
+      "package": "com.sprout.safariexplorer",
+      "permissions": ["CAMERA"],
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#FFE9A8"
+      }
+    }
+  }
+}
